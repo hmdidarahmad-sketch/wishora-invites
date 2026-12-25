@@ -1,6 +1,11 @@
 import { Category, TemplateItem, CardCustomData } from '../types/wishora';
 
-export const HERO_IMAGE = '/src/assets/images/hero_wishora_showcase_1798204698558.jpg';
+const withBase = (p: string) => {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  return `${base}${p.startsWith('/') ? p : `/${p}`}`;
+};
+
+export const HERO_IMAGE = withBase('/src/assets/images/hero_wishora_showcase_1798204698558.jpg');
 
 export const GENERATED_BACKGROUNDS = {
   ivoryPearlArch: '/src/assets/images/tpl_ivory_pearl_arch_1798204698562.jpg',
@@ -24,42 +29,42 @@ export const REFERENCE_MEDIA = [
     id: 'ref-ivory-pearl',
     title: 'Ivory Pearl Double-Gate Nikah',
     type: 'video' as const,
-    url: '/assets/aistudio/Muslim_Wedding_Video_Invitation___Luxury_Ivory_Pearl___Gold_Digital_Invite_MP4__9a089469.mp4',
+    url: withBase('/assets/aistudio/Muslim_Wedding_Video_Invitation___Luxury_Ivory_Pearl___Gold_Digital_Invite_MP4__9a089469.mp4'),
     mappedTemplateId: 'tpl-ivory-pearl-nikah',
   },
   {
     id: 'ref-rose-envelope',
     title: 'Blush Wax-Seal Floral Envelope',
     type: 'video' as const,
-    url: '/assets/aistudio/V_deo_convite_Isabela_MP4__b70af81f.mp4',
+    url: withBase('/assets/aistudio/V_deo_convite_Isabela_MP4__b70af81f.mp4'),
     mappedTemplateId: 'tpl-rose-wax-wedding',
   },
   {
     id: 'ref-lace-gold',
     title: 'Laser Lace Gold Foil Save the Date',
     type: 'video' as const,
-    url: '/assets/aistudio/Luxury_Lace_Wedding_Invitation___Elegant_Gold_Foil_Save_the_Date_Idea___Template_MP4__6f324d3f.mp4',
+    url: withBase('/assets/aistudio/Luxury_Lace_Wedding_Invitation___Elegant_Gold_Foil_Save_the_Date_Idea___Template_MP4__6f324d3f.mp4'),
     mappedTemplateId: 'tpl-lace-save-date',
   },
   {
     id: 'ref-nikah-ribbon',
     title: 'Satin Ribbon Lace Nikah',
     type: 'video' as const,
-    url: '/assets/aistudio/wedding_invitation_video_MP4__f0b8b856.mp4',
+    url: withBase('/assets/aistudio/wedding_invitation_video_MP4__f0b8b856.mp4'),
     mappedTemplateId: 'tpl-nikah-lace-arch',
   },
   {
     id: 'ref-burgundy-arch',
     title: 'Burgundy Velvet Botanical Arch',
     type: 'image' as const,
-    url: '/assets/aistudio/827787f0b173db53e70136638b3219db_d7001394.jpg',
+    url: withBase('/assets/aistudio/827787f0b173db53e70136638b3219db_d7001394.jpg'),
     mappedTemplateId: 'tpl-burgundy-royal-wedding',
   },
   {
     id: 'ref-burgundy-pocket',
     title: 'Laser-Cut Maroon Pocket Suite',
     type: 'image' as const,
-    url: '/assets/aistudio/15c048f959ed1906e9127aa1afe2e814_17d2a8d4.jpg',
+    url: withBase('/assets/aistudio/15c048f959ed1906e9127aa1afe2e814_17d2a8d4.jpg'),
     mappedTemplateId: 'tpl-burgundy-royal-wedding',
   },
 ];
