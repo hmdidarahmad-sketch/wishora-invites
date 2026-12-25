@@ -1,0 +1,381 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-brand: #123B32;
+  --color-emerald-deep: #0D2A24;
+  --color-maroon-royal: #6B1F3A;
+  --color-burgundy-deep: #4A1428;
+  --color-champagne: #D6B66C;
+  --color-champagne-soft: #E8D5A3;
+  --color-ivory: #F7F2EA;
+  --color-ivory-warm: #EFE8DC;
+  --color-charcoal: #17151A;
+
+  --font-display: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-bengali: "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background-color: #F7F2EA;
+  color: #17151A;
+}
+
+html[lang="bn"] {
+  font-family: "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+}
+
+html[lang="ar"] {
+  font-family: "Amiri", "Plus Jakarta Sans", serif;
+}
+
+.font-display {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+}
+
+.font-script {
+  font-family: "Great Vibes", cursive;
+}
+
+.font-bengali {
+  font-family: "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-arabic {
+  font-family: "Amiri", "Traditional Arabic", serif;
+}
+
+/* Luxury 3D Envelope & Double-Gate Reveal Animations */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+@keyframes shimmerGold {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translateY(-10%) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(115vh) translateX(34px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiDrift {
+  0% {
+    transform: translateY(-12%) translateX(0) rotate(0deg) scale(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(115vh) translateX(-28px) rotate(360deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes balloonFloat {
+  0% {
+    transform: translateY(105%) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.52;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-125%) translateX(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes scrollCue {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+@keyframes softTapBlink {
+  0%, 100% {
+    opacity: 0.42;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes touchRipple {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes sceneFloatIn {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(18px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes sceneFloatOut {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-16px) scale(1.015);
+  }
+}
+
+@keyframes botanicalSway {
+  0%, 100% {
+    transform: rotate(-1.2deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.4deg) translateY(3px);
+  }
+}
+
+@keyframes sunbeamBreathe {
+  0%, 100% {
+    opacity: 0.34;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.58;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes waxPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 14px 34px rgba(74, 20, 40, 0.34), 0 0 0 0 rgba(214, 182, 108, 0.45);
+  }
+  50% {
+    transform: scale(1.028);
+    box-shadow: 0 18px 40px rgba(74, 20, 40, 0.42), 0 0 0 10px rgba(214, 182, 108, 0);
+  }
+}
+
+@keyframes foilGlint {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.18) rotate(12deg);
+  }
+  65% {
+    opacity: 0.65;
+    transform: scale(0.92) rotate(0deg);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+}
+
+.animate-shimmer-gold {
+  animation: shimmerGold 3.4s ease-in-out infinite;
+}
+
+.animate-petal-drift {
+  animation: petalDrift var(--drift-duration, 9s) linear infinite;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+.animate-confetti-drift {
+  animation: confettiDrift var(--drift-duration, 8s) linear infinite;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+.animate-balloon-float {
+  animation: balloonFloat var(--drift-duration, 14s) ease-in-out infinite;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+.animate-scroll-cue {
+  animation: scrollCue 2.2s ease-in-out infinite;
+}
+
+.animate-tap-blink {
+  animation: softTapBlink 2.1s ease-in-out infinite;
+}
+
+.animate-touch-ripple {
+  animation: touchRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-scene-in {
+  animation: sceneFloatIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scene-out {
+  animation: sceneFloatOut 0.42s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-botanical-sway {
+  animation: botanicalSway 8.5s ease-in-out infinite;
+}
+
+.animate-sunbeam-breathe {
+  animation: sunbeamBreathe 7s ease-in-out infinite;
+}
+
+.animate-wax-pulse {
+  animation: waxPulse 3.2s ease-in-out infinite;
+}
+
+.animate-foil-glint {
+  animation: foilGlint 3.6s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.wishora-gold-foil {
+  background: linear-gradient(135deg, #8F6B28 0%, #D6B66C 38%, #F2E2B6 55%, #B88F3F 80%, #8A6623 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wishora-rose-gold-foil {
+  background: linear-gradient(135deg, #7B2239 0%, #C66D7E 36%, #F3C8C4 54%, #9F4359 80%, #6A1B30 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wishora-blur-hidden {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(14px) scale(0.985);
+}
+
+.wishora-blur-visible {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0px) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-shimmer-gold,
+  .animate-petal-drift,
+  .animate-confetti-drift,
+  .animate-balloon-float,
+  .animate-scroll-cue,
+  .animate-tap-blink,
+  .animate-touch-ripple,
+  .animate-scene-in,
+  .animate-scene-out,
+  .animate-botanical-sway,
+  .animate-sunbeam-breathe,
+  .animate-wax-pulse,
+  .animate-foil-glint {
+    animation: none !important;
+  }
+  .wishora-blur-hidden {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #EFE8DC;
+}
+::-webkit-scrollbar-thumb {
+  background: #C7B99D;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #123B32;
+}

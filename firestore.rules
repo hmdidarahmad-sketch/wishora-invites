@@ -1,0 +1,358 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'hmdidarahmad@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredLang', 'plan', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferredLang', 'plan', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 600))
+        && data.preferredLang in ['en', 'bn', 'ar']
+        && data.plan in ['free', 'premium', 'pro']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavorite(data, templateId) {
+      return data.keys().hasAll(['templateId', 'createdAt'])
+        && data.keys().hasOnly(['templateId', 'createdAt'])
+        && data.templateId == templateId
+        && isValidId(data.templateId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(data, categoryId) {
+      return data.keys().hasAll(['id', 'slug', 'nameEn', 'nameBn', 'nameAr', 'sortOrder', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'slug', 'nameEn', 'nameBn', 'nameAr', 'description', 'parentId', 'sortOrder', 'isActive', 'updatedAt'])
+        && data.id == categoryId
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 80
+        && data.nameBn is string && data.nameBn.size() >= 1 && data.nameBn.size() <= 100
+        && data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 240))
+        && (!('parentId' in data) || (data.parentId is string && data.parentId.size() <= 80))
+        && data.sortOrder is number
+        && data.isActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTemplate(data, templateId) {
+      return data.keys().hasAll(['id', 'titleEn', 'categoryId', 'tier', 'revealStyle', 'backgroundUrl', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'titleEn', 'titleBn', 'titleAr', 'categoryId', 'tier', 'revealStyle', 'backgroundUrl', 'accentColor', 'textColor', 'surfaceTint', 'descriptionEn', 'isFeatured', 'isTrending', 'isActive', 'updatedAt'])
+        && data.id == templateId
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 120
+        && (!('titleBn' in data) || (data.titleBn is string && data.titleBn.size() <= 140))
+        && (!('titleAr' in data) || (data.titleAr is string && data.titleAr.size() <= 140))
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 80
+        && data.tier in ['free', 'premium', 'pro']
+        && data.revealStyle in ['double-gate', 'wax-envelope', 'velvet-arch', 'lace-nikah', 'emerald-gold']
+        && data.backgroundUrl is string && data.backgroundUrl.size() >= 1 && data.backgroundUrl.size() <= 500
+        && (!('accentColor' in data) || (data.accentColor is string && data.accentColor.size() <= 20))
+        && (!('textColor' in data) || (data.textColor is string && data.textColor.size() <= 20))
+        && (!('surfaceTint' in data) || (data.surfaceTint is string && data.surfaceTint.size() <= 20))
+        && (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 300))
+        && (!('isFeatured' in data) || data.isFeatured is bool)
+        && (!('isTrending' in data) || data.isTrending is bool)
+        && data.isActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCard(data) {
+      return data.keys().hasAll(['ownerId', 'templateId', 'categoryId', 'title', 'publicSlug', 'publicationStatus', 'customData', 'designConfig', 'animationConfig', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'templateId', 'categoryId', 'title', 'publicSlug', 'publicationStatus', 'customData', 'designConfig', 'animationConfig', 'createdAt', 'updatedAt'])
+        && (!('id' in data) || isValidId(data.id))
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 100
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.publicSlug is string && isValidId(data.publicSlug) && data.publicSlug.size() <= 100
+        && data.publicationStatus in ['draft', 'published', 'unpublished']
+        && data.customData is map && data.customData.size() <= 30
+        && data.designConfig is map && data.designConfig.size() <= 20
+        && data.animationConfig is map && data.animationConfig.size() <= 15
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicCard(data, slug) {
+      return data.keys().hasAll(['slug', 'cardId', 'ownerId', 'templateId', 'categoryId', 'title', 'customData', 'designConfig', 'animationConfig', 'publishedAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'cardId', 'ownerId', 'templateId', 'categoryId', 'title', 'customData', 'designConfig', 'animationConfig', 'publishedAt', 'updatedAt'])
+        && data.slug == slug
+        && isValidId(data.slug)
+        && data.cardId is string && isValidId(data.cardId)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 100
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.customData is map && data.customData.size() <= 30
+        && data.designConfig is map && data.designConfig.size() <= 20
+        && data.animationConfig is map && data.animationConfig.size() <= 15
+        && data.publishedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll(['guestName', 'attendance', 'guestsCount', 'createdAt'])
+        && data.keys().hasOnly(['guestName', 'attendance', 'guestsCount', 'message', 'createdAt'])
+        && data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 100
+        && data.attendance in ['attending', 'maybe', 'declined']
+        && data.guestsCount is number && data.guestsCount >= 1 && data.guestsCount <= 20
+        && (!('message' in data) || (data.message is string && data.message.size() <= 500))
+        && data.createdAt == request.time;
+    }
+
+    function isValidPlatformSetting(data) {
+      return data.keys().hasAll(['maintenanceMode', 'defaultLang', 'updatedAt'])
+        && data.keys().hasOnly(['maintenanceMode', 'defaultLang', 'updatedAt'])
+        && data.maintenanceMode is bool
+        && data.defaultLang in ['en', 'bn', 'ar']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasAll(['actorUid', 'action', 'targetPath', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'action', 'targetPath', 'createdAt'])
+        && data.actorUid == request.auth.uid
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 120
+        && data.targetPath is string && data.targetPath.size() >= 1 && data.targetPath.size() <= 200
+        && data.createdAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().plan == 'free'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isVerifiedUser()
+            && isOwner(userId)
+            && incoming().plan == existing().plan
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredLang', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /favorites/{templateId} {
+        allow get: if isValidId(userId) && isValidId(templateId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(templateId)
+          && isVerifiedUser() && isOwner(userId)
+          && isValidFavorite(incoming(), templateId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(templateId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isAdmin()
+        && isValidCategory(incoming(), categoryId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId) && isAdmin()
+        && isValidCategory(incoming(), categoryId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'nameEn', 'nameBn', 'nameAr', 'description', 'parentId', 'sortOrder', 'isActive', 'updatedAt']);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /templates/{templateId} {
+      allow get: if isValidId(templateId);
+      allow list: if true;
+      allow create: if isValidId(templateId) && isAdmin()
+        && isValidTemplate(incoming(), templateId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(templateId) && isAdmin()
+        && isValidTemplate(incoming(), templateId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['titleEn', 'titleBn', 'titleAr', 'categoryId', 'tier', 'revealStyle', 'backgroundUrl', 'accentColor', 'textColor', 'surfaceTint', 'descriptionEn', 'isFeatured', 'isTrending', 'isActive', 'updatedAt']);
+      allow delete: if isValidId(templateId) && isAdmin();
+    }
+
+    match /cards/{cardId} {
+      allow get: if isValidId(cardId) && (
+        isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && resource.data.ownerId == request.auth.uid
+      );
+
+      allow create: if isValidId(cardId)
+        && isVerifiedUser()
+        && isValidCard(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(cardId)
+        && isValidCard(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isVerifiedUser()
+            && existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'publicSlug', 'publicationStatus', 'templateId', 'categoryId',
+              'customData', 'designConfig', 'animationConfig', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(cardId) && (
+        isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+    }
+
+    match /publicCards/{slug} {
+      allow get: if isValidId(slug);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isValidId(slug)
+        && isVerifiedUser()
+        && isValidPublicCard(incoming(), slug)
+        && incoming().ownerId == request.auth.uid
+        && incoming().publishedAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(slug)
+        && isValidPublicCard(incoming(), slug)
+        && incoming().ownerId == existing().ownerId
+        && incoming().cardId == existing().cardId
+        && incoming().publishedAt == existing().publishedAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isVerifiedUser()
+            && existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'templateId', 'categoryId', 'customData',
+              'designConfig', 'animationConfig', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(slug) && (
+        isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+
+      match /rsvps/{rsvpId} {
+        allow get: if isValidId(slug) && isValidId(rsvpId) && (
+          isAdmin() || (
+            isSignedIn() &&
+            get(/databases/$(database)/documents/publicCards/$(slug)).data.ownerId == request.auth.uid
+          )
+        );
+        allow list: if isAdmin() || (
+          isSignedIn() &&
+          get(/databases/$(database)/documents/publicCards/$(slug)).data.ownerId == request.auth.uid
+        );
+        allow create: if isValidId(slug) && isValidId(rsvpId)
+          && isValidRsvp(incoming())
+          && exists(/databases/$(database)/documents/publicCards/$(slug));
+        allow update: if false;
+        allow delete: if isValidId(slug) && isValidId(rsvpId) && (
+          isAdmin() || (
+            isSignedIn() &&
+            get(/databases/$(database)/documents/publicCards/$(slug)).data.ownerId == request.auth.uid
+          )
+        );
+      }
+    }
+
+    match /subscriptions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && (
+        isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create, update, delete: if isValidId(transactionId) && isAdmin();
+    }
+
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidPlatformSetting(incoming());
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /adminLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAdminLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

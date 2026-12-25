@@ -1,0 +1,6 @@
+{
+  "name": "Wishora",
+  "description": "Every Moment Deserves a Beautiful Wish. A luxury digital invitation, animated greeting card, and celebration experience platform in English, Bengali, and Arabic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

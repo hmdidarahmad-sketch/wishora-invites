@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile stored exclusively for the owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 180 },
+        "photoURL": { "type": "string", "maxLength": 600 },
+        "preferredLang": { "type": "string", "enum": ["en", "bn", "ar"] },
+        "plan": { "type": "string", "enum": ["free", "premium", "pro"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLang", "plan", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Celebration event category managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 80 },
+        "nameEn": { "type": "string", "maxLength": 80 },
+        "nameBn": { "type": "string", "maxLength": 100 },
+        "nameAr": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 240 },
+        "parentId": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "nameEn", "nameBn", "nameAr", "sortOrder", "isActive", "updatedAt"]
+    },
+    "Template": {
+      "title": "Template",
+      "description": "Reusable configurable invitation and greeting card template.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleEn": { "type": "string", "maxLength": 120 },
+        "titleBn": { "type": "string", "maxLength": 140 },
+        "titleAr": { "type": "string", "maxLength": 140 },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "tier": { "type": "string", "enum": ["free", "premium", "pro"] },
+        "revealStyle": { "type": "string", "enum": ["double-gate", "wax-envelope", "velvet-arch", "lace-nikah", "emerald-gold"] },
+        "backgroundUrl": { "type": "string", "maxLength": 500 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "textColor": { "type": "string", "maxLength": 20 },
+        "surfaceTint": { "type": "string", "maxLength": 20 },
+        "descriptionEn": { "type": "string", "maxLength": 300 },
+        "isFeatured": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "titleEn", "categoryId", "tier", "revealStyle", "backgroundUrl", "isActive", "updatedAt"]
+    },
+    "Card": {
+      "title": "Card",
+      "description": "Personalized digital invitation card owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "templateId": { "type": "string", "maxLength": 100 },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 140 },
+        "publicSlug": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publicationStatus": { "type": "string", "enum": ["draft", "published", "unpublished"] },
+        "customData": { "type": "object" },
+        "designConfig": { "type": "object" },
+        "animationConfig": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "templateId", "categoryId", "title", "publicSlug", "publicationStatus", "customData", "designConfig", "animationConfig", "createdAt", "updatedAt"]
+    },
+    "PublicCard": {
+      "title": "PublicCard",
+      "description": "Published card snapshot readable by unique slug without authentication.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cardId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "templateId": { "type": "string", "maxLength": 100 },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 140 },
+        "customData": { "type": "object" },
+        "designConfig": { "type": "object" },
+        "animationConfig": { "type": "object" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "cardId", "ownerId", "templateId", "categoryId", "title", "customData", "designConfig", "animationConfig", "publishedAt", "updatedAt"]
+    },
+    "RsvpResponse": {
+      "title": "RsvpResponse",
+      "description": "Guest RSVP submitted on a published card.",
+      "type": "object",
+      "properties": {
+        "guestName": { "type": "string", "maxLength": 100 },
+        "attendance": { "type": "string", "enum": ["attending", "maybe", "declined"] },
+        "guestsCount": { "type": "number" },
+        "message": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["guestName", "attendance", "guestsCount", "createdAt"]
+    },
+    "FavoriteTemplate": {
+      "title": "FavoriteTemplate",
+      "description": "Saved favorite template reference inside a user's personal scope.",
+      "type": "object",
+      "properties": {
+        "templateId": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["templateId", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription status managed solely by trusted backend or admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "plan": { "type": "string", "enum": ["free", "premium", "pro"] },
+        "status": { "type": "string", "enum": ["active", "canceled", "expired"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "plan", "status", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Payment ledger record managed solely by trusted backend or admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["pending", "completed", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "amount", "currency", "status", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Public non-sensitive platform settings controlled by admins.",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean" },
+        "defaultLang": { "type": "string", "enum": ["en", "bn", "ar"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maintenanceMode", "defaultLang", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Audit log of admin actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetPath": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetPath", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles readable only by owner or admin."
+    },
+    "/users/{userId}/favorites/{templateId}": {
+      "schema": { "$ref": "#/entities/FavoriteTemplate" },
+      "description": "User favorite templates."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Explicit admin allowlist documents."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Celebration categories."
+    },
+    "/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/Template" },
+      "description": "Reusable invitation templates."
+    },
+    "/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/Card" },
+      "description": "User-owned personalized cards and drafts."
+    },
+    "/publicCards/{slug}": {
+      "schema": { "$ref": "#/entities/PublicCard" },
+      "description": "Published card projections readable by exact slug without authentication."
+    },
+    "/publicCards/{slug}/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/RsvpResponse" },
+      "description": "Guest RSVP submissions for published cards."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Subscription records readable by owner/admin, writable only by admin/backend."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Payment records readable by owner/admin, writable only by admin/backend."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Public platform settings writable only by admins."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Admin audit trail readable/writable only by admins."
+    }
+  }
+}
